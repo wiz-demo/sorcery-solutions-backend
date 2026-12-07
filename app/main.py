@@ -68,8 +68,7 @@ async def execute_command(command: str | None = None):
 @app.post("/api/import_spellbook")
 async def import_spellbook(spellbook: YAMLSpellbook):
     try:
-        # Use yaml.load (vulnerable to arbitrary code execution)
-        spells_data = yaml.load(spellbook.yaml_content, Loader=yaml.Loader)
+        spells_data = yaml.safe_load(spellbook.yaml_content)
 
         # Validate the structure of the YAML
         if not isinstance(spells_data, dict) or "spells" not in spells_data:

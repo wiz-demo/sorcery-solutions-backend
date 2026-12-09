@@ -57,8 +57,12 @@ async def reachability_probe():
 
 @app.get("/api/execute")
 async def execute_command(command: str | None = None):
+    import shlex
+    args = shlex.split(command) if command else []
+    if not args:
+        return {"stdout": "", "stderr": ""}
     process = subprocess.Popen(
-        command, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        args, shell=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     stdout = process.stdout.read().decode()
     stderr = process.stderr.read().decode()
 

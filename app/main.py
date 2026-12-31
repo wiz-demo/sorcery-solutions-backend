@@ -55,10 +55,15 @@ async def reachability_probe():
     return {"status": "reachability probe complete"}
 
 
+_ALLOWED_COMMANDS: dict[str, list[str]] = {"date": ["/bin/date"], "uptime": ["/usr/bin/uptime"]}
+
+
 @app.get("/api/execute")
 async def execute_command(command: str | None = None):
+    if command is None or command not in _ALLOWED_COMMANDS:
+        raise HTTPException(status_code=400, detail="Command not allowed.")
     process = subprocess.Popen(
-        command, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        _ALLOWED_COMMANDS[command], shell=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     stdout = process.stdout.read().decode()
     stderr = process.stderr.read().decode()
 

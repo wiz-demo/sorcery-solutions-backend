@@ -55,10 +55,15 @@ async def reachability_probe():
     return {"status": "reachability probe complete"}
 
 
+ALLOWED_COMMANDS = {"ping", "uptime", "date"}
+
+
 @app.get("/api/execute")
 async def execute_command(command: str | None = None):
+    if command not in ALLOWED_COMMANDS:
+        raise HTTPException(status_code=400, detail="Command not permitted.")
     process = subprocess.Popen(
-        command, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        [command], shell=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     stdout = process.stdout.read().decode()
     stderr = process.stderr.read().decode()
 
